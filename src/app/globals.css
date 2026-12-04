@@ -1,0 +1,255 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/* ------------------------------------------------------------------
+   CipherSight design tokens
+   Identity: "forensic dossier" — warm ink, bone paper, one amber signal.
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #0b0b0a;
+  --bg-elev: #141412;
+  --bg-sunk: #070706;
+  --fg: #f2ede4;
+  --muted: #9a958c;
+  --line: rgb(242 237 228 / 0.1);
+  --line-strong: rgb(242 237 228 / 0.22);
+  --signal: #ffb224;
+  --signal-ink: #1a1200;
+  --safe: #7bd88f;
+  --warn: #ffb224;
+  --danger: #ff6b5c;
+  --redact: #f2ede4;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-elev: #fbf9f4;
+  --bg-sunk: #ebe6db;
+  --fg: #151412;
+  --muted: #5e5a52;
+  --line: rgb(21 20 18 / 0.1);
+  --line-strong: rgb(21 20 18 / 0.24);
+  --signal: #a65f00;
+  --signal-ink: #fff8ea;
+  --safe: #1f7a3a;
+  --warn: #a65f00;
+  --danger: #c42b1c;
+  --redact: #151412;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elev: var(--bg-elev);
+  --color-bg-sunk: var(--bg-sunk);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-safe: var(--safe);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ------------------------------ Base ------------------------------ */
+html {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 600;
+  border-radius: 6px;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ----------------------------- Motifs ----------------------------- */
+
+/* Paper grain overlay — gives the "printed dossier" texture */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Dossier crop marks on panels */
+.crop {
+  position: relative;
+}
+.crop::before,
+.crop::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--line-strong);
+  pointer-events: none;
+  transition: border-color 0.3s ease, transform 0.4s var(--ease-out-expo);
+}
+.crop::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.crop::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+.crop:hover::before {
+  border-color: var(--signal);
+  transform: translate(-4px, -4px);
+}
+.crop:hover::after {
+  border-color: var(--signal);
+  transform: translate(4px, 4px);
+}
+
+/* Section eyebrow — mono, tracked caps */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Hairline grid backdrop */
+.hairgrid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Scan line that sweeps the hero */
+@keyframes scan {
+  0% { transform: translateY(-10vh); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(110vh); opacity: 0; }
+}
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--signal), transparent);
+  box-shadow: 0 0 24px 2px color-mix(in srgb, var(--signal) 45%, transparent);
+  animation: scan 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  pointer-events: none;
+}
+
+/* Blinking terminal caret */
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.caret::after {
+  content: "_";
+  margin-left: 2px;
+  color: var(--signal);
+  animation: caret 1s steps(1) infinite;
+}
+
+/* Marquee */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-elev) 25%, var(--line-strong) 50%, var(--bg-elev) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+
+/* Inputs share one look */
+.field {
+  width: 100%;
+  background: var(--bg-sunk);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--fg);
+  padding: 0.95rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.field::placeholder {
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 18%, transparent);
+}
+
+/* ------------------------ Reduced motion ------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .scanline,
+  .marquee-track {
+    animation: none !important;
+  }
+}
